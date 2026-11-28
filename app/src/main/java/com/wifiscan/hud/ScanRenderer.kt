@@ -16,6 +16,8 @@ import java.nio.FloatBuffer
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -132,6 +134,16 @@ class ScanRenderer(private val state: AppState, private val sensors: SensorPose)
         val src = field?.source
 
         // 2. View
+        if (state.viewMode == ViewMode.SCOPE) {
+            val yaw = state.orbitYaw; val pitch = state.orbitPitch.coerceIn(0.15f, 1.3f); val d = state.orbitDist.coerceIn(2.5f, 8f)
+            Matrix.setLookAtM(view, 0, d * cos(pitch) * sin(yaw), d * sin(pitch), d * cos(pitch) * cos(yaw), 0f, -0.3f, 0f, 0f, 1f, 0f)
+            Matrix.perspectiveM(proj, 0, 55f, aspect, 0.05f, 100f)
+            Matrix.multiplyMM(vp, 0, proj, 0, view, 0)
+            drawScope(mode, time)
+            System.arraycopy(view, 0, state.renderView, 0, 16)
+            System.arraycopy(proj, 0, state.renderProj, 0, 16)
+            return
+        }
         if (state.viewMode == ViewMode.FIRST_PERSON) {
             if (s != null && cameraFrameOk && uvReady) drawCamera(time, mode)
             Matrix.invertM(view, 0, camWorld, 0)
@@ -160,6 +172,7 @@ class ScanRenderer(private val state: AppState, private val sensors: SensorPose)
             drawPoints(field, mode, time, src)
             if (src != null) drawRipples(src, mode, time)
         }
+        drawLinkBeams(mode)
 
         System.arraycopy(view, 0, state.renderView, 0, 16)
         System.arraycopy(proj, 0, state.renderProj, 0, 16)
@@ -198,17 +211,20 @@ class ScanRenderer(private val state: AppState, private val sensors: SensorPose)
             pointField = field.bssid
         }
         if (pointCount == 0) return
+        val scale = proj[5] * height * 0.5f * SignalField.VOXEL * 1.6f
+        drawPointBuffer(pointBuf, pointCount, scale, if (state.viewMode == ViewMode.ORBIT) 1.0f else 0.8f, src, mode, time)
+    }
+
+    private fun drawPointBuffer(buf: FloatBuffer, count: Int, scale: Float, gain: Float, src: FloatArray?,
+                                mode: VisionMode, time: Float) {
         GLES20.glDisable(GLES20.GL_DEPTH_TEST)
         GLES20.glEnable(GLES20.GL_BLEND)
         GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE) // additive glow
         GLES20.glUseProgram(pointProg)
         GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(pointProg, "uMVP"), 1, false, vp, 0)
-        // pixels per metre at distance 1, times the voxel size
-        val scale = proj[5] * height * 0.5f * SignalField.VOXEL * 1.6f
         GLES20.glUniform1f(GLES20.glGetUniformLocation(pointProg, "uScale"), scale)
         GLES20.glUniform1f(GLES20.glGetUniformLocation(pointProg, "uTime"), time)
-        GLES20.glUniform1f(GLES20.glGetUniformLocation(pointProg, "uGain"),
-            if (state.viewMode == ViewMode.ORBIT) 1.0f else 0.8f)
+        GLES20.glUniform1f(GLES20.glGetUniformLocation(pointProg, "uGain"), gain)
         if (src != null) GLES20.glUniform4f(GLES20.glGetUniformLocation(pointProg, "uSrc"), src[0], src[1], src[2], 1f)
         else GLES20.glUniform4f(GLES20.glGetUniformLocation(pointProg, "uSrc"), 0f, 0f, 0f, 0f)
         GLES20.glUniform3fv(GLES20.glGetUniformLocation(pointProg, "uLow"), 1, mode.low, 0)
@@ -216,13 +232,13 @@ class ScanRenderer(private val state: AppState, private val sensors: SensorPose)
         GLES20.glUniform3fv(GLES20.glGetUniformLocation(pointProg, "uHigh"), 1, mode.high, 0)
         val aPos = GLES20.glGetAttribLocation(pointProg, "aPos")
         val aVal = GLES20.glGetAttribLocation(pointProg, "aVal")
-        pointBuf.position(0)
-        GLES20.glVertexAttribPointer(aPos, 3, GLES20.GL_FLOAT, false, 16, pointBuf)
-        pointBuf.position(3)
-        GLES20.glVertexAttribPointer(aVal, 1, GLES20.GL_FLOAT, false, 16, pointBuf)
+        buf.position(0)
+        GLES20.glVertexAttribPointer(aPos, 3, GLES20.GL_FLOAT, false, 16, buf)
+        buf.position(3)
+        GLES20.glVertexAttribPointer(aVal, 1, GLES20.GL_FLOAT, false, 16, buf)
         GLES20.glEnableVertexAttribArray(aPos)
         GLES20.glEnableVertexAttribArray(aVal)
-        GLES20.glDrawArrays(GLES20.GL_POINTS, 0, pointCount)
+        GLES20.glDrawArrays(GLES20.GL_POINTS, 0, count)
         GLES20.glDisableVertexAttribArray(aPos)
         GLES20.glDisableVertexAttribArray(aVal)
     }
@@ -256,9 +272,10 @@ class ScanRenderer(private val state: AppState, private val sensors: SensorPose)
         drawLines(p, p.size / 3, GLES20.GL_LINE_STRIP, c[0], c[1], c[2], 0.45f)
     }
 
-    private fun drawFloorGrid(mode: VisionMode, alpha: Float) {
-        val floorY = FLOOR_Y
-        val cx = Math.round(camWorld[12]).toFloat(); val cz = Math.round(camWorld[14]).toFloat()
+    private fun drawFloorGrid(mode: VisionMode, alpha: Float) =
+        drawFloorGridAt(mode, alpha, Math.round(camWorld[12]).toFloat(), Math.round(camWorld[14]).toFloat(), FLOOR_Y)
+
+    private fun drawFloorGridAt(mode: VisionMode, alpha: Float, cx: Float, cz: Float, floorY: Float) {
         val n = 10
         val data = FloatArray((n * 2 + 1) * 4 * 3)
         var i = 0
@@ -311,6 +328,83 @@ class ScanRenderer(private val state: AppState, private val sensors: SensorPose)
         // vertical beacon
         drawLines(floatArrayOf(src[0], FLOOR_Y, src[2], src[0], src[1] + 1.5f, src[2]),
             2, GLES20.GL_LINES, c[0], c[1], c[2], 0.8f)
+    }
+
+    // ---- wifi-3d-fusion scope ---------------------------------------------------
+
+    private val rssiRows = ArrayDeque<FloatArray>()
+    private var rssiCols: List<String> = emptyList()
+    private var rssiRowT = 0L
+    private var scopeBuf: FloatBuffer = floatBuf(FloatArray(4 * 64 * 48 + 4 * 800))
+    private val groundSeed = FloatArray(800 * 2).also {
+        val r = java.util.Random(7)
+        for (k in 0 until 800) { it[k * 2] = sqrt(r.nextFloat()) * 2.4f; it[k * 2 + 1] = r.nextFloat() * 6.2832f }
+    }
+
+    /** RSSI of every live link, one row per 150 ms: the scope when no CSI source is present. */
+    private fun rssiWaterfall(): Array<FloatArray> {
+        val now = SystemClock.elapsedRealtime()
+        if (now - rssiRowT > 150) {
+            rssiRowT = now
+            val live = state.engine.activeLinks(now).filter { it.kind != com.wifiscan.hud.fusion.FusionEngine.Kind.CSI }
+            if (rssiCols.size < 32 || live.any { it.id !in rssiCols }) {
+                val keep = rssiCols.filter { id -> live.any { it.id == id } }
+                rssiCols = (keep + live.map { it.id }.filter { it !in keep }).take(32)
+            }
+            val row = FloatArray(rssiCols.size) { c ->
+                state.engine.links[rssiCols[c]]?.let { SignalField.normalize(it.rssi.toFloat()) } ?: 0f
+            }
+            rssiRows.addFirst(row)
+            while (rssiRows.size > 48) rssiRows.removeLast()
+        }
+        return rssiRows.toTypedArray()
+    }
+
+    private fun drawScope(mode: VisionMode, time: Float) {
+        val engine = state.engine
+        val rows = if (engine.hasCsi()) engine.waterfallCopy() else rssiWaterfall()
+        scopeBuf.clear()
+        var n = 0
+        val nr = rows.size
+        for (r in 0 until nr) {
+            val row = rows[r]
+            val nc = row.size
+            if (nc == 0) continue
+            for (c in 0 until nc) {
+                val v = row[c]
+                val x = if (nc == 1) 0f else (c / (nc - 1f) - 0.5f) * 2.6f
+                val z = (0.5f - r / (max(nr, 2) - 1f)) * 2.6f
+                scopeBuf.put(x); scopeBuf.put(-0.55f + v * 1.0f); scopeBuf.put(z); scopeBuf.put(v)
+                n++
+            }
+        }
+        // ground noise particles, rippling with overall activity
+        val act = min(engine.activity() / 3f, 1f)
+        for (k in 0 until 800) {
+            val rr = groundSeed[k * 2]; val a = groundSeed[k * 2 + 1]
+            val wave = sin(rr * 7f - time * 5f)
+            scopeBuf.put(rr * cos(a)); scopeBuf.put(-0.8f + act * 0.12f * wave); scopeBuf.put(rr * sin(a))
+            scopeBuf.put(0.12f + act * 0.5f * (0.5f + 0.5f * wave))
+            n++
+        }
+        scopeBuf.flip()
+        drawFloorGridAt(mode, 0.35f, 0f, 0f, -0.82f)
+        val scale = proj[5] * height * 0.5f * 0.06f
+        drawPointBuffer(scopeBuf, n, scale, 1.0f, null, mode, time)
+    }
+
+    /** Beam from the phone to each mapped emitter; it burns when its link sees motion. */
+    private fun drawLinkBeams(mode: VisionMode) {
+        val now = SystemClock.elapsedRealtime()
+        val c = accent(mode)
+        for (l in state.engine.activeLinks(now).take(12)) {
+            val src = state.fields.get(l.id)?.source ?: continue
+            val ratio = (l.score / l.detector.threshold).coerceIn(0f, 2f)
+            if (ratio < 0.25f && !l.moving(now)) continue
+            val data = floatArrayOf(camWorld[12], camWorld[13] - 0.15f, camWorld[14], src[0], src[1], src[2])
+            if (l.moving(now)) drawLines(data, 2, GLES20.GL_LINES, 1f, 0.15f, 0.1f, 0.9f)
+            else drawLines(data, 2, GLES20.GL_LINES, c[0], c[1], c[2], 0.15f + 0.3f * ratio)
+        }
     }
 
     private fun countFps() {

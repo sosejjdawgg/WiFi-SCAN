@@ -61,11 +61,16 @@ class HudView(ctx: Context, private val state: AppState) : View(ctx) {
         if (t < 3.2f) { drawBoot(c, t, col); postInvalidateOnAnimation(); return }
 
         drawFrame(c, w, h, col, mode, t)
-        drawReticle(c, w / 2, h * 0.42f, col, mode, t)
-        drawTelemetry(c, col, acc, t)
-        drawApList(c, w, col, acc)
-        drawTarget(c, w, h, col, acc, t)
-        drawTracker(c, w, h, col, acc, t)
+        if (state.viewMode == ViewMode.SCOPE) {
+            drawFusionPanel(c, w, h, col, acc)
+        } else {
+            drawReticle(c, w / 2, h * 0.42f, col, mode, t)
+            drawTelemetry(c, col, acc, t)
+            drawApList(c, w, col, acc)
+            drawTarget(c, w, h, col, acc, t)
+            drawTracker(c, w, h, col, acc, t)
+        }
+        drawMotionBanner(c, w, t)
         if (mode == VisionMode.T800 || mode == VisionMode.NOSTROMO) drawDataStream(c, w, h, col, t)
         drawWarnings(c, w, h, t)
         postInvalidateOnAnimation()
@@ -100,6 +105,7 @@ class HudView(ctx: Context, private val state: AppState) : View(ctx) {
         c.drawText(mode.title, m + 8 * dp, top + 22 * dp, text)
         text.textSize = 10 * dp; text.alpha = 190
         c.drawText(mode.subtitle + "  //  " + state.viewMode.label, m + 8 * dp, top + 36 * dp, text)
+        drawSources(c, m + 8 * dp, top + 50 * dp, col)
         text.textAlign = Paint.Align.RIGHT
         c.drawText(clock.format(Date()), w - m - 8 * dp, top + 22 * dp, text)
         c.drawText(String.format(Locale.US, "%.0f FPS", state.fps), w - m - 8 * dp, top + 36 * dp, text)
@@ -338,6 +344,14 @@ class HudView(ctx: Context, private val state: AppState) : View(ctx) {
                 c.drawCircle(p[0], p[1], 1.6f * dp, fill)
             }
         }
+        val now = SystemClock.elapsedRealtime()
+        for (l in state.engine.activeLinks(now).take(16)) {
+            if (!l.moving(now)) continue
+            val s2 = state.fields.get(l.id)?.source ?: continue
+            val p = toTracker(s2[0], s2[2]) ?: continue
+            fill.color = Color.rgb(255, 50, 30); fill.alpha = 230
+            c.drawCircle(p[0], p[1], 4 * dp + 2 * dp * sin(t * 14f), fill)
+        }
         var nearest = -1f
         val src = f?.source
         if (src != null) {
@@ -397,6 +411,79 @@ class HudView(ctx: Context, private val state: AppState) : View(ctx) {
         var y = h * 0.62f
         for (m in msgs) { c.drawText("[ $m ]", w / 2, y, text); y += 15 * dp }
         text.textAlign = Paint.Align.LEFT
+    }
+
+    private fun drawSources(c: Canvas, x: Float, y: Float, col: Int) {
+        val now = SystemClock.elapsedRealtime()
+        val e = state.engine
+        fun dot(on: Boolean) = if (on) "\u25CF" else "\u25CB"
+        val wifiOn = state.linkBssid != null || state.aps.isNotEmpty()
+        val bleOn = state.bleStatus == "LIVE"
+        val espOn = e.links.values.any { it.kind == com.wifiscan.hud.fusion.FusionEngine.Kind.CSI && now - it.lastSeen < 3000 }
+        val s = "WIFI${dot(wifiOn)}  BLE${dot(bleOn)}${if (bleOn) state.bleDevices else ""}  ESP32${dot(espOn)}  SIM${dot(state.simOn)}"
+        text.color = col; text.alpha = 170; text.textSize = 9 * dp
+        c.drawText(s, x, y, text)
+        text.alpha = 255; text.textSize = 11 * dp
+    }
+
+    private fun drawMotionBanner(c: Canvas, w: Float, t: Float) {
+        val l = state.engine.movingLink() ?: return
+        if ((t * 4).toInt() % 2 == 1) return
+        val y = 96 * dp
+        val label = "MOVEMENT  ${l.kind.tag} ${l.label.take(14)}  " +
+            String.format(Locale.US, "%.1fx", l.score / l.detector.threshold)
+        text.textSize = 12 * dp; text.textAlign = Paint.Align.CENTER
+        val tw = text.measureText(label) + 24 * dp
+        fill.color = Color.rgb(200, 20, 10); fill.alpha = 200
+        c.drawRect(w / 2 - tw / 2, y - 14 * dp, w / 2 + tw / 2, y + 5 * dp, fill)
+        text.color = Color.WHITE
+        c.drawText(label, w / 2, y, text)
+        text.textSize = 11 * dp; text.textAlign = Paint.Align.LEFT
+    }
+
+    /** wifi-3d-fusion's realtime detector, one row per link. */
+    private fun drawFusionPanel(c: Canvas, w: Float, h: Float, col: Int, acc: Int) {
+        val e = state.engine
+        val now = SystemClock.elapsedRealtime()
+        val x = 22 * dp; var y = 118 * dp
+        text.color = acc; text.textSize = 12 * dp
+        c.drawText("MOVEMENT DETECTOR  //  WIFI-3D-FUSION", x, y, text); y += 15 * dp
+        text.textSize = 10 * dp; text.color = col; text.alpha = 190
+        val sens = arrayOf("LOW", "MED", "HIGH")[e.sensitivity]
+        val scopeSrc = if (e.hasCsi(now)) "CSI " + (e.links[e.wfSource]?.label ?: e.wfSource)
+            else "RSSI MATRIX (${e.activeLinks(now).count { it.kind != com.wifiscan.hud.fusion.FusionEngine.Kind.CSI }} links)"
+        c.drawText("SCOPE  $scopeSrc".take(46), x, y, text); y += 13 * dp
+        c.drawText(String.format(Locale.US, "SENS %s   WINDOW 3.0 s   ACTIVITY %.2fx", sens, e.activity(now)), x, y, text); y += 13 * dp
+        val ip = state.localIp.ifEmpty { "<phone ip>" }
+        c.drawText("ESP32 CSI -> udp://$ip:5566   rx ${state.esp32Packets}", x, y, text); y += 13 * dp
+        state.esp32Error?.let { text.color = Color.rgb(255, 80, 60); c.drawText("UDP: $it".take(46), x, y, text); y += 13 * dp; text.color = col }
+        y += 8 * dp
+        text.alpha = 255
+        for (l in e.activeLinks(now).take(9)) {
+            val ratio = l.score / l.detector.threshold
+            val moving = l.moving(now)
+            text.color = if (moving) Color.rgb(255, 70, 50) else col
+            text.textSize = 10 * dp
+            c.drawText(String.format(Locale.US, "%-4s %-16s %4d", l.kind.tag, l.label.take(16), l.rssi), x, y, text)
+            // ratio bar: threshold marked at 1x
+            val bx = w - 150 * dp; val bw = 110 * dp
+            stroke.color = col; stroke.alpha = 80
+            c.drawRect(bx, y - 8 * dp, bx + bw, y, stroke)
+            fill.color = if (moving) Color.rgb(255, 50, 30) else acc
+            c.drawRect(bx, y - 8 * dp, bx + bw * min(ratio / 2f, 1f), y, fill)
+            stroke.color = Color.WHITE; stroke.alpha = 200
+            c.drawLine(bx + bw / 2, y - 10 * dp, bx + bw / 2, y + 2 * dp, stroke)
+            text.textSize = 9 * dp
+            c.drawText(if (moving) "MOTION" else "${l.events}", bx + bw + 4 * dp, y, text)
+            y += 17 * dp
+        }
+        text.color = col; text.alpha = 150; text.textSize = 9 * dp
+        c.drawText("bar = windowed amplitude variance / threshold   | = trigger", x, h - 24 * dp, text)
+        text.alpha = 255; text.textSize = 11 * dp
+    }
+
+    fun onMotion() {
+        if (state.sound) tone?.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 120)
     }
 
     fun release() { tone?.release() }

@@ -1,0 +1,14 @@
+SIGINT//3D
+
+This product includes software ported from wifi-3d-fusion
+(https://github.com/MaliosDark/wifi-3d-fusion), Copyright (c) 2025 MaliosDark,
+licensed under the Apache License, Version 2.0 (see licenses/wifi-3d-fusion-LICENSE.txt).
+
+Ported files (rewritten in Kotlin, changes noted in each file header):
+  app/src/main/java/com/wifiscan/hud/fusion/CsiPreprocess.kt    <- src/preprocess/csi.py
+  app/src/main/java/com/wifiscan/hud/fusion/MovementDetector.kt <- src/pipeline/realtime_detector.py
+  app/src/main/java/com/wifiscan/hud/fusion/Esp32UdpSource.kt   <- src/csi_sources/esp32_udp.py
+  app/src/main/java/com/wifiscan/hud/fusion/SimCsiSource.kt     <- src/csi_sources/dummy_sim.py
+
+The RSSI-to-amplitude mapping follows src/csi_sources/monitor_radiotap.py.
+Concept inspiration (no code): https://github.com/Neumi/3D_wifi_scanner

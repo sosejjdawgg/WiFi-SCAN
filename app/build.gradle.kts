@@ -32,4 +32,5 @@ android {
 dependencies {
     implementation("com.google.ar:core:1.44.0")
     implementation("androidx.core:core-ktx:1.13.1")
+    testImplementation("junit:junit:4.13.2")
 }

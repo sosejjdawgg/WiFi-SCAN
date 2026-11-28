@@ -45,4 +45,7 @@ enum class VisionMode(
     fun next(): VisionMode = entries[(ordinal + 1) % entries.size]
 }
 
-enum class ViewMode(val label: String) { FIRST_PERSON("AR"), ORBIT("ORBIT") }
+enum class ViewMode(val label: String) {
+    FIRST_PERSON("AR"), ORBIT("ORBIT"), SCOPE("CSI SCOPE");
+    fun next(): ViewMode = entries[(ordinal + 1) % entries.size]
+}

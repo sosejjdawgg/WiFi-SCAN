@@ -1,5 +1,7 @@
 package com.wifiscan.hud
 
+import com.wifiscan.hud.fusion.FusionEngine
+
 data class ApInfo(
     val bssid: String,
     val ssid: String,
@@ -30,6 +32,13 @@ class AppState {
     @Volatile var sound = true
 
     val fields = FieldStore()
+    val engine = FusionEngine().also { e -> e.position = { userPos.copyOf() } }
+    @Volatile var localIp = ""
+    @Volatile var bleStatus = "OFF"
+    @Volatile var bleDevices = 0
+    @Volatile var esp32Packets = 0
+    @Volatile var esp32Error: String? = null
+    @Volatile var simOn = false
     @Volatile var selected: String? = null
     @Volatile var autoSelect = true
 
@@ -90,6 +99,7 @@ class AppState {
 
     fun reset() {
         fields.clear()
+        engine.reset()
         synchronized(pathLock) { path.clear() }
         history.fill(0f); historyHead = 0
     }
@@ -102,6 +112,7 @@ class AppState {
     fun selectedRssi(): Int {
         val sel = selected ?: return -127
         if (sel == linkBssid) return linkRssi
+        engine.links[sel]?.let { if (android.os.SystemClock.elapsedRealtime() - it.lastSeen < 10000) return it.rssi }
         return aps.firstOrNull { it.bssid == sel }?.level ?: -127
     }
 }

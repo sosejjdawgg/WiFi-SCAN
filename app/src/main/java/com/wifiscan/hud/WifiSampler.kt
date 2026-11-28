@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
+import com.wifiscan.hud.fusion.FusionEngine
 
 /**
  * Two signal sources:
@@ -30,6 +31,8 @@ class WifiSampler(private val ctx: Context, private val state: AppState) {
     private val lastLinkPos = floatArrayOf(Float.NaN, 0f, 0f)
     private var lastLinkRssi = 0
     private var lastLinkTime = 0L
+    private var lastFedRssi = 0
+    private var lastFedTime = 0L
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context?, i: Intent?) {
@@ -89,6 +92,12 @@ class WifiSampler(private val ctx: Context, private val state: AppState) {
         state.linkRssi = info.rssi
         state.linkSpeed = info.linkSpeed
         state.linkFreq = info.frequency
+        @Suppress("DEPRECATION") val ip = info.ipAddress
+        if (ip != 0) state.localIp = "${ip and 0xFF}.${(ip shr 8) and 0xFF}.${(ip shr 16) and 0xFF}.${(ip shr 24) and 0xFF}"
+        if (info.rssi != lastFedRssi || SystemClock.elapsedRealtime() - lastFedTime > 900) {
+            lastFedRssi = info.rssi; lastFedTime = SystemClock.elapsedRealtime()
+            state.engine.onRssi(bssid, FusionEngine.Kind.WIFI, ssid, info.rssi)
+        }
         if (state.autoSelect && state.selected == null) state.selected = bssid
         if (state.selected == bssid) state.pushHistory(info.rssi.toFloat())
 
@@ -125,6 +134,11 @@ class WifiSampler(private val ctx: Context, private val state: AppState) {
         state.scanCount++
         if (state.autoSelect && state.selected == null) state.selected = list.firstOrNull()?.bssid
 
+        for (r in results) {
+            val age = bootNow - r.timestamp / 1000
+            if (age < 4000 && r.BSSID != null && r.BSSID != state.linkBssid)
+                state.engine.onRssi(r.BSSID, FusionEngine.Kind.WIFI, ssidOf(r), r.level)
+        }
         if (!state.scanning || !state.trackingOk) return
         val p = state.userPos
         for (r in results) {
