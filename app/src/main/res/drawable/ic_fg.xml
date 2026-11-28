@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- reticle brackets -->
+    <path android:strokeColor="#00E5FF" android:strokeWidth="2.5"
+        android:pathData="M30,40 L30,30 L40,30 M68,30 L78,30 L78,40 M78,68 L78,78 L68,78 M40,78 L30,78 L30,68" />
+    <!-- signal arcs -->
+    <path android:strokeColor="#00E5FF" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M42,60 A14,14 0 0,1 66,60" />
+    <path android:strokeColor="#7FF4FF" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M36,54 A22,22 0 0,1 72,54" />
+    <path android:strokeColor="#FF2A2A" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M31,48 A30,30 0 0,1 77,48" />
+    <path android:fillColor="#FFFFFF" android:pathData="M54,66 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+</vector>
