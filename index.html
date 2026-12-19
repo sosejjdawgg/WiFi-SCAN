@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dicyanin research compendium</title>
+<meta name="claude:search" content="An interactive research compendium on dicyanin, the early 1900s cyanine dye used to sensitise photographic plates to red and near-infrared light and in Walter Kilner's aura screens. It has a filterable timeline of experiments from 1800 to 2026 with a bibliography for every entry, a live model of what light passes through a dicyanin screen, vision-science fundamentals, a claims-versus-evidence table and a full bibliography. Deep blue pages, like a history of science archive.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,650&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f8fc,#0a0f2e);--ink:light-dark(#121633,#e9ecff);--mute:light-dark(#4b5170,#a9b0d6);
+--hero:#101a6b;--heroInk:#eef0ff;--olive:light-dark(#5f6420,#c3c86a);--red:light-dark(#b3122f,#ff5a72);
+--card:light-dark(#ffffff,#121a45);--line:light-dark(#d9ddef,#26306a);--chip:light-dark(#e8eaf7,#1c2560)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Newsreader,Georgia,serif;line-height:1.08;margin:0 0 .4em;font-weight:650}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:21px}
+a{color:inherit;text-underline-offset:3px}
+p{max-width:70ch}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+header{background:var(--hero);color:var(--heroInk);padding:40px 0 36px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center}
+.hero p{color:#c9cdf5}.ed{font-size:14px;color:#9ea6e6;margin-bottom:10px}
+.hero .lead{font-size:18px;color:#eef0ff}
+.panel{background:#0a114a;border:1px solid #2b3794;border-radius:14px;padding:18px}
+.panel h3{color:#fff;font-size:19px}
+canvas{display:block;width:100%;border-radius:6px}
+.lab{display:flex;justify-content:space-between;font-size:13px;color:#9ea6e6;margin:4px 0 12px}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+input[type=range]{flex:1;min-width:160px;height:44px;accent-color:#ff5a72}
+.sw{width:64px;height:64px;border-radius:50%;border:2px solid #fff3;flex:none}
+.stat{font-size:14px;color:#c9cdf5}.stat b{display:block;font:600 26px/1.1 Newsreader,serif;color:#fff}
+.note{font-size:13px;color:var(--mute)}.hero .note{color:#9ea6e6}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding-block:8px}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--chip)}
+@media(max-width:900px){nav{position:static}.hero{grid-template-columns:1fr}}
+section{padding:48px 0;border-bottom:1px solid var(--line)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 22px}
+button,.chipb{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=search]{font:16px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);flex:1;min-width:200px}
+.tl{list-style:none;margin:0;padding:0;border-left:3px solid var(--line);margin-left:70px}
+.tl li{position:relative;padding:0 0 18px 22px}
+.yr{position:absolute;left:-84px;top:12px;width:70px;text-align:right;font:650 18px Newsreader,serif}
+.tl li::before{content:"";position:absolute;left:-9px;top:18px;width:15px;height:15px;border-radius:50%;background:var(--dot,#888);border:3px solid var(--bg)}
+details.e{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+details.e summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+details.e summary::-webkit-details-marker{display:none}
+.t{font-weight:600;font-size:17px;flex:1 1 300px}
+.tag{font-size:13px;padding:2px 9px;border-radius:10px;background:var(--chip);white-space:nowrap}
+.st-est{background:light-dark(#dcefe2,#173d2a)}.st-claim{background:light-dark(#fbe3c8,#4a3012)}.st-false{background:light-dark(#f8d3d9,#4d1622)}.st-unv{background:light-dark(#e6e3f3,#2c2858)}
+.refs{margin:10px 0 2px;padding-left:20px;font-size:14px;color:var(--mute)}
+.refs li{margin-bottom:4px}
+.ck{font-size:12px;font-weight:600;color:var(--olive);white-space:nowrap}.ck.n{color:var(--mute);font-weight:400}
+@media(max-width:600px){.tl{margin-left:8px}.yr{position:static;display:block;text-align:left;width:auto;margin-bottom:4px}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card p{font-size:15px;margin:.3em 0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:20px 0}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);font:650 26px Newsreader,serif;color:var(--red)}
+.steps b{display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute)}
+.bib{padding-left:22px}.bib li{margin-bottom:8px;font-size:15px}
+footer{padding:36px 0 60px;color:var(--mute);font-size:14px}
+.big{font:650 clamp(28px,4vw,40px)/1 Newsreader,serif;color:var(--red)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="wrap hero">
+  <div>
+   <div class="ed">Research compendium · edition of December 2026</div>
+   <h1>Dicyanin is a real photographic dye. Its aura screens never replicated.</h1>
+   <p class="lead">Dicyanin is a quinoline carbocyanine dye from Höchst, used from about 1908 to make photographic plates sensitive to deep red and near-infrared light. It reached astronomy and spectroscopy, then was overtaken by better dyes in the 1920s. Its fame today comes from Walter Kilner's 1911 aura screens, which the <i>British Medical Journal</i> could not reproduce.</p>
+   <p>A dicyanin screen passes blue-violet light and deep red, and blocks yellow through red, most strongly at 600–660 nm. What it does to vision is explained by dark adaptation, the eye's chromatic focus and afterimages. It does not let the eye see ultraviolet, because the eye's own lens blocks it.</p>
+  </div>
+  <div class="panel" aria-label="Dicyanin screen model">
+   <h3>Light through a dicyanin screen</h3>
+   <canvas id="spec" height="150" aria-label="Spectrum before and after the screen, with transmission curve"></canvas>
+   <div class="lab"><span>380 nm</span><span>top: white light · curve: transmission · bottom: what passes</span><span>780 nm</span></div>
+   <div class="row">
+    <label for="dens" class="stat" style="flex:1;display:grid">Dye strength: slide to make the screen paler or darker<input id="dens" type="range" min="0.2" max="4" step="0.1" value="3.5"></label>
+   </div>
+   <div class="row">
+    <div class="sw" id="sw" aria-label="Colour of white light seen through the screen"></div>
+    <div class="stat"><b id="lum">–</b>of daylight brightness gets through</div>
+    <div class="stat"><b id="dv">3.5</b>peak absorbance</div>
+   </div>
+   <p class="note">Modelled from the measured absorption maxima of dicyanine in methanol, 603.5 and 655.5 nm, strength ratio 63 : 218 (Merck Index data). Band widths are estimated to match the deep blue colour reported for the dye in solution, so treat the curve as a model, not a measured Kilner screen.</p>
+  </div>
+ </div>
+</header>
+
+<nav aria-label="Sections"><div class="wrap scroll">
+ <a href="#timeline">Timeline</a><a href="#mechanism">What the screens do</a><a href="#fundamentals">Fundamentals</a><a href="#claims">Claims and evidence</a><a href="#bibliography">Bibliography</a><a href="#method">Method</a>
+</div></nav>
+
+<main>
+<section id="timeline"><div class="wrap">
+ <h2>From the first cyanine to the TikTok myth, 1800–2026</h2>
+ <p>Each entry opens to show what was done and its sources. Labels mark how solid each item is: <span class="tag st-est">Established</span> <span class="tag st-claim">Disputed claim</span> <span class="tag st-false">False</span> <span class="tag st-unv">Unverified</span>. Under each source, <span class="ck">checked</span> means it was read or confirmed for this edition, and <span class="ck n">standard citation</span> means it is cited as given in a checked source or in the literature.</p>
+ <div class="ctl" id="strands"></div>
+ <div class="ctl"><input type="search" id="q" placeholder="Search people, dyes, journals…" aria-label="Search the timeline"><button id="openAll">Open all</button></div>
+ <p class="note" id="count"></p>
+ <ol class="tl" id="tl"></ol>
+</div></section>
+
+<section id="mechanism"><div class="wrap">
+ <h2>What a dicyanin screen actually does to your eyes</h2>
+ <p>This is our synthesis of the optics and vision science below, applied to Kilner's own instructions: look at daylight through the dark dicyanin screen for about thirty seconds, then view a person against a dark background in dim light. Each step is established physiology. That they explain Kilner's specific "aura" is a hypothesis, which has not been tested with dicyanin itself.</p>
+ <ol class="steps">
+  <li><div><b>The screen removes the middle of the spectrum.</b>Dicyanin absorbs strongly around 600–660 nm and transmits blue-violet and deep red. Daylight through it looks a dark blue, and a dark screen removes most of its brightness.</div></li>
+  <li><div><b>The eye dark-adapts and the pupil opens.</b>A dark filter starts dark adaptation. Rods, most sensitive near 500 nm, take a larger share, and the Purkinje shift makes blues look relatively brighter.</div></li>
+  <li><div><b>Blue light focuses in front of red.</b>The eye has about 2 dioptres of longitudinal chromatic aberration across the visible spectrum. Viewing mostly short-wavelength light behaves like slight short-sightedness, which fits Kilner's report that people with presbyopia could read without glasses afterwards.</div></li>
+  <li><div><b>Removing the screen leaves a coloured afterimage.</b>Staring at strongly filtered light adapts the cones unevenly. A complementary, yellowish afterimage and edge contrast effects (Mach bands) can appear as a hazy band around a figure against a dark ground.</div></li>
+  <li><div><b>Dim light and expectation do the rest.</b>Near the threshold of vision, the visual system fills in, and observers who are told what to look for report it. The BMJ's 1912 attempt to repeat the work found nothing.</div></li>
+ </ol>
+ <div class="grid">
+  <div class="card"><div class="big">~400 nm</div><p>Where the adult human lens stops passing light. Griswold &amp; Stark (1992) measured lens absorbance cutting rod sensitivity at 350 nm by about 4 log units. A filter in front of the eye cannot undo that.</p></div>
+  <div class="card"><div class="big">0.87 µm</div><p>The longest wavelength Merrill photographed in stellar spectra on dicyanin plates in 1917. Dicyanin's real triumph was making the near-infrared visible to film, not to the eye.</p></div>
+  <div class="card"><div class="big">0</div><p>Controlled replications of Kilner's aura. The BMJ reviewers reported negative results in 1912, and no blinded study has reported one since.</p></div>
+ </div>
+</div></section>
+
+<section id="fundamentals"><div class="wrap">
+ <h2>Fundamentals you need to read the history</h2>
+ <div class="grid" id="fund"></div>
+</div></section>
+
+<section id="claims"><div class="wrap">
+ <h2>Claims and what the evidence says</h2>
+ <table class="stack"><thead><tr><th>Claim</th><th>Verdict</th><th>Evidence</th></tr></thead><tbody id="ctab"></tbody></table>
+</div></section>
+
+<section id="bibliography"><div class="wrap">
+ <h2>Full bibliography</h2>
+ <p>Every source cited in the timeline, alphabetical. <button id="copyBib">Copy bibliography</button> <span class="note" id="copied" role="status"></span></p>
+ <ol class="bib" id="bib"></ol>
+</div></section>
+
+<section id="method"><div class="wrap">
+ <h2>Method and limits of this edition</h2>
+ <p>Sources were gathered and checked in December 2026. Primary documents read directly include Merrill's 1917 Bureau of Standards paper, the Adams and Haller patent, Kilner's 1920 text and the Merck Index entry for dicyanine. Some early papers (Kenneth and Wratten 1908, Kilner 1912, the 1920s syntheses) are cited as they appear in secondary sources and are marked as such. The exact year Höchst first sold dicyanin is not pinned down by the sources found; the dye was in scientific use by 1908.</p>
+ <p>Pseudoscientific claims are reported so you can see where they come from, and are labelled. Products sold online as "dicyanin glasses" in 2024–2026 were not tested and their dye content is unknown. The camera simulation of dicyanin glasses is being built separately.</p>
+</div></section>
+</main>
+<footer><div class="wrap">Dicyanin research compendium, December 2026 edition. Compiled with Claude.</div></footer>
+
+<script>
+{
+const R={
+herschel:["Herschel, W. (1800). Experiments on the refrangibility of the invisible rays of the Sun. Philosophical Transactions of the Royal Society 90: 284–292.","https://doi.org/10.1098/rstl.1800.0015",0],
+purkinje:["Purkinje, J. E. (1825). Neue Beiträge zur Kenntniss des Sehens in subjectiver Hinsicht. Berlin: Reimer.","",0],
+williams:["Williams, C. H. G. (1857). Researches on chinoline and its homologues. Transactions of the Royal Society of Edinburgh 21: 377–401.","",0],
+ilina:["Ilina, K. & Henary, M. (2021). Cyanine dyes containing quinoline moieties: history, synthesis, optical properties, and applications. Chemistry – A European Journal 27(13): 4230–4248.","https://pmc.ncbi.nlm.nih.gov/articles/PMC9832344",1],
+vogel:["Vogel, H. W. (1873). Über die Lichtempfindlichkeit des Bromsilbers für die sogenannten chemisch unwirksamen Farben. Berichte der Deutschen Chemischen Gesellschaft 6: 1302–1306.","",0],
+abney:["Abney, W. de W. (1880). On the photographic method of mapping the least refrangible end of the solar spectrum. Philosophical Transactions of the Royal Society 171: 653–667.","",0],
+finney:["Finney, A. A brief (and incomplete) history of infrared photography. Invisible Light (web).","https://atsf.co.uk/ilight/history-of-infrared-photography.html",1],
+kook:["Kook Science. Dicyanin (synthetic dye). Research wiki entry with primary citations.","https://hatch.kookscience.com/wiki/Dicyanin",1],
+merck:["Merck Index monograph: Dicyanine (CAS 52260-69-2), via DrugFuture Chemical Index.","https://drugfuture.com/chemdata/dicyanine.html",1],
+cameo:["Museum of Fine Arts Boston. CAMEO: Dicyanine.","https://cameo.mfa.org/wiki/Dicyanine",1],
+kw1908:["Kenneth & Wratten (1908). [Plates sensitised with dicyanin.] The Photographic Journal 32(1): 25–37. As cited by Kook Science.","",0],
+slipher:["Slipher (1908). Astrophysical Journal 28: 400. As cited by Merrill (1917).","",0],
+wood:["Wood, R. W. (1910). Photography by invisible rays. The Photographic Journal, October 1910; and A new departure in photography. The Century Magazine, February 1910.","",0],
+kilner1911:["Kilner, W. J. (1911). The Human Atmosphere, or the Aura Made Visible by the Aid of Chemical Screens. London: Rebman. Digitised by Wellcome Collection.","https://wellcomecollection.org/works/t94es3zc",1],
+bmj:["[Review of Kilner, The Human Atmosphere.] British Medical Journal, 6 January 1912. Quoted in the Wikipedia biography below.","",0],
+wiki:["Wikipedia. Walter John Kilner (biography, reception and references).","https://en.wikipedia.org/wiki/Walter_John_Kilner",1],
+kilner1912:["Kilner, W. J. (1912). [Effect of the dicyanin screen on the eye's focus.] Archives of the Roentgen Ray 16(9): 344–346, 351–353. As cited by Kook Science.","",0],
+burns:["Burns (1912). Publications of the Astronomical Society of the Pacific 24: 251. As cited by Merrill (1917).","",0],
+bosler:["Bosler (1915). Comptes Rendus 160: 124. As cited by Merrill (1917).","",0],
+beacall:["Beacall, Sand, Martin & Challenger (1915). Dyestuffs and Coal-Tar Products. London: Crosby Lockwood & Son, p. 139.","",0],
+merrill:["Merrill, P. W. (1917). Application of dicyanin to the photography of stellar spectra. Bulletin of the Bureau of Standards 14: 487–505.","https://nvlpubs.nist.gov/nistpubs/bulletin/14/nbsbulletinv14n4p487_A2b.pdf",1],
+kilner1920:["Kilner, W. J. (1920). The Human Aura (2nd ed. of The Human Atmosphere). London: Kegan Paul, Trench, Trubner. Full text at sacred-texts.com.","https://sacred-texts.com/eso/tha/tha05.htm",1],
+mikeska:["Mikeska, Haller & Adams (1920). Synthesis of photosensitizing dyes (II): Dicyanine A. Journal of the American Chemical Society 42: 2392.","",0],
+patent:["Adams, E. Q. & Haller, H. L. (1921). Photosensitizing dye effective for infra-red radiation. US Patent 1,374,872 (filed 17 July 1920, granted 12 April 1921).","https://patents.google.com/patent/US1374872",1],
+walters:["Walters & Davis (1922). Studies of photographic sensitizing. Scientific Papers of the Bureau of Standards 17 (no. 422). As cited by Kook Science.","",0],
+palkin:["Palkin, S. (1923). Synthesis of dicyanine A. Industrial & Engineering Chemistry 15: 379–381.","",0],
+mills:["Mills & Odams (1924). The cyanine dyes, part VIII. Journal of the Chemical Society, Transactions 125: 1913–1921.","",0],
+powell:["Powell, A. E. (1925). The Etheric Double. London: Theosophical Publishing House.","",0],
+dundon:["Dundon, M. L., Schoen, A. L. & Briggs, R. M. (1926). Neocyanine: a new sensitizer for the infrared. Journal of the Optical Society of America 12(4): 397–399.","https://doi.org/10.1364/JOSA.12.000397",1],
+jelley:["Jelley, E. E. (1936). Spectral absorption and fluorescence of dyes in the molecular state. Nature 138: 1009–1010; and Scheibe, G. (1936). Angewandte Chemie 49: 563.","",0],
+bagnall:["Bagnall, O. (1937). The Origin and Properties of the Human Aura. London: Kegan Paul.","",0],
+clark:["Clark, W. (1939). Photography by Infrared. New York: Wiley.","",0],
+meier:["Meier (1958). [Photoconductivity of dicyanine.] Zeitschrift für Physikalische Chemie (Leipzig) 208: 325. As cited in the Merck Index.","",0],
+icg:["Fox, I. J. & Wood, E. H. (1960). Indocyanine green: physical and physiologic properties. Proceedings of the Staff Meetings of the Mayo Clinic 35: 732–744.","",0],
+hamer:["Hamer, F. M. (1964). The Cyanine Dyes and Related Compounds. New York: Interscience.","",0],
+thibos:["Thibos, L. N., Ye, M., Zhang, X. & Bradley, A. (1992). The chromatic eye: a new reduced-eye model of ocular chromatic aberration in humans. Applied Optics 31: 3594–3600.","",0],
+griswold:["Griswold, M. S. & Stark, W. S. (1992). Scotopic spectral sensitivity of phakic and aphakic observers extending into the near ultraviolet. Vision Research 32: 1739–1743.","https://doi.org/10.1016/0042-6989(92)90166-G",1],
+nickell:["Nickell, J. (1993). Looking for a Miracle. Buffalo: Prometheus Books.","",0],
+mujumdar:["Mujumdar, R. B., Ernst, L. A., Mujumdar, S. R., Lewis, C. J. & Waggoner, A. S. (1993). Cyanine dye labeling reagents: sulfoindocyanine succinimidyl esters. Bioconjugate Chemistry 4: 105–111.","",0],
+rappler:["Rappler Fact Check. United States makes dicyanin dye illegal because of supernatural properties? Verdict: false.","https://www.rappler.com/newsbreak/fact-check/united-states-makes-dicyanin-dye-illegal-because-supernatural-properties/",1],
+skepto:["Bonnet, G. (2026, 28 January). Through glass darkly. Skeptophilia (blog).","https://www.skeptophilia.com/2026/01/through-glass-darkly.html",1]
+};
+const S={chem:["Chemistry","#c3c86a"],photo:["Photography and astronomy","#5aa9ff"],vision:["Vision science","#47c48a"],aura:["Kilner and the aura","#ff5a72"],pop:["Popular culture","#b08cff"]};
+const ST={est:"Established",claim:"Disputed claim",false:"False",unv:"Unverified"};
+const E=[
+[1800,"vision","est","Herschel finds light beyond red","A thermometer placed past the red end of a prism spectrum warms up. This is the first evidence of infrared radiation, the region dicyanin plates would later record.",["herschel","finney"]],
+[1825,"vision","est","Purkinje describes the shift to blue in dim light","Reds darken before blues as light fades, because rods take over from cones. This is central to what dark filters like Kilner's screens do to perception.",["purkinje"]],
+[1856,"chem","est","Greville Williams makes the first cyanine dye","Williams obtains a blue dye, quinoline blue or 'cyanine', from crude quinoline. Dicyanin belongs to this family of quinoline cyanines.",["williams","ilina"]],
+[1873,"photo","est","Vogel discovers dye sensitisation","Hermann Vogel shows that adding dyes to silver bromide emulsions makes plates respond to colours they were blind to. Cyanines soon become the main sensitisers.",["vogel","ilina"]],
+[1880,"photo","est","Abney photographs the infrared solar spectrum","William Abney uses his own sensitising emulsion to record the solar spectrum to about 1200 nm. It was a specialist feat, not yet practical photography.",["abney","finney"]],
+[1906,"chem","unv","Höchst markets dicyanin as a red sensitiser","Meister, Lucius & Brüning at Höchst near Frankfurt produce dicyanin, a blue coal-tar dye for sensitising plates to extreme red. Sources agree it came from Höchst in the early 1900s; the exact launch year is not confirmed here.",["kook","cameo","merck"]],
+[1908,"photo","est","Dicyanin plates enter scientific use","Kenneth and Wratten report on plates sensitised with dicyanin for red and infrared work. V. M. Slipher at Lowell Observatory tries dicyanin for spectra of planets and stars.",["kw1908","slipher","merrill"]],
+[1910,"photo","est","Wood publishes the first infrared landscape photographs","R. W. Wood shows landscapes where foliage glows white (the 'Wood effect') in the Century Magazine and the Photographic Journal. Which sensitiser he used is not documented in the sources checked here.",["wood","finney"]],
+[1911,"aura","claim","Kilner publishes The Human Atmosphere","Walter Kilner, a St Thomas' Hospital physician, claims that looking through dicyanin dissolved in alcohol between glass plates sensitises the eye so a three-layer aura becomes visible, with diagnostic value. He calls the dye 'spectauranine'.",["kilner1911","wiki","kook"]],
+[1912,"aura","est","The BMJ fails to reproduce the aura","The British Medical Journal reviews the book on 6 January 1912. Its reviewers repeat the experiments with negative results and conclude Kilner had not shown his aura was 'more real than Macbeth's visionary dagger'.",["bmj","wiki"]],
+[1912,"aura","claim","Kilner reports the screen changes the eye's focus","In the Archives of the Roentgen Ray, Kilner describes a shift in the eye's focus after using the dicyanin screen. A real optical cause exists, chromatic aberration, but it is not evidence of an aura.",["kilner1912","kook","thibos"]],
+[1912,"photo","est","Burns predicts stellar photography to 0.80 µm","Burns argues bright stars could be photographed to 0.80 µm with existing instruments, setting a target for dicyanin work.",["burns","merrill"]],
+[1915,"chem","est","Industrial chemistry describes the dye and its limits","Beacall and colleagues describe dicyanin as made by the action of potash and air on dimethylquinolinium salts, a red sensitiser for scientific work whose plates 'are not very sensitive'. Bosler in France also tests it on spectra.",["beacall","bosler","kook"]],
+[1917,"photo","est","Merrill photographs stellar spectra to 0.87 µm","At the US Bureau of Standards, Paul Merrill reaches about 0.80–0.87 µm in red giant spectra. He records the titanium oxide band near 0.760 µm in M stars and bands near 0.692–0.723 µm in N stars. Earlier failures are put down to dye deterioration and poor staining.",["merrill"]],
+[1918,"aura","est","War cuts off the supply","Kilner notes in his appendix that dicyanin was made in Germany and could not be obtained during the war, so he tested substitute dyes.",["kilner1920"]],
+[1920,"chem","est","US chemists synthesise Dicyanine A","Mikeska, Haller and Adams publish a synthesis of Dicyanine A in the Journal of the American Chemical Society, part of a programme to replace German sensitisers.",["mikeska","kook"]],
+[1920,"aura","claim","The Human Aura, second edition; Kilner dies","The revised book adds dye substitutes and procedure: look at daylight through the dark dicyanin screen for about thirty seconds, then view the subject in dim light. Kilner attributes the effect to retinal sensitisation to ultraviolet. He dies in June 1920.",["kilner1920","wiki"]],
+[1921,"photo","est","New dyes reach further into the infrared","Adams and Haller patent lepidine-derived dyes with a sensitisation maximum near 740 nm, 'farther into the infra-red than that of the dicyanins'.",["patent"]],
+[1922,"photo","est","Bureau of Standards refines bathing plates","Walters and Davis study colour-sensitive plates and sensitising by bathing, including dicyanin.",["walters","kook"]],
+[1923,"chem","est","Palkin raises the yield of Dicyanine A","Palkin reports roughly twelve times the yield of the 1920 method, and the Bureau of Standards finds the dye an efficient sensitiser.",["palkin","kook"]],
+[1924,"chem","est","Mills and Odams show dicyanine is a carbocyanine","The structure is settled: two N-ethyl quinoline rings joined by a three-carbon chain, C27H29IN2. Absorption maxima in methanol are 603.5 and 655.5 nm, which explains the deep blue colour.",["mills","merck"]],
+[1925,"aura","claim","Occult writers adopt Kilner","A. E. Powell's The Etheric Double folds Kilner's findings into Theosophy, although Kilner had distinguished his work from clairvoyance.",["powell","wiki"]],
+[1926,"photo","est","Neocyanine supersedes dicyanin","Dundon, Schoen and Briggs at Kodak introduce neocyanine, sensitive further into the infrared. Dicyanin becomes a historical dye for photography.",["dundon"]],
+[1936,"chem","est","J-aggregates explain cyanine colour shifts","Jelley and Scheibe independently find that cyanine molecules stack into aggregates with sharp new absorption bands, a key concept for all later cyanine sensitisers.",["jelley","ilina"]],
+[1937,"aura","claim","Bagnall revives the aura screens","Biologist Oscar Bagnall proposes the aura is ultraviolet-related and recommends pinacyanol in triethanolamine as a substitute dye. No controlled test followed.",["bagnall","wiki"]],
+[1939,"photo","est","Infrared photography becomes routine","Walter Clark's Photography by Infrared summarises the mature field built on cyanine sensitisers.",["clark","finney"]],
+[1958,"chem","est","Dicyanine studied as a photoconductor","Meier reports that dicyanine's photoconductivity rises sharply with temperature. It later sees use as a diagnostic stain for ruptured fetal membranes.",["meier","merck"]],
+[1960,"chem","est","Indocyanine green enters medicine","A related cyanine, indocyanine green, is characterised for clinical use in measuring blood flow. Near-infrared cyanines become medical tools.",["icg"]],
+[1964,"chem","est","Hamer's standard monograph","Frances Hamer's The Cyanine Dyes and Related Compounds becomes the reference work for the dye family.",["hamer"]],
+[1973,"pop","unv","Reprints and 'Kilner goggles'","Kilner's book is reprinted (1965, 1973) and goggles are advertised in esoteric magazines through the 1970s, often using cobalt or violet glass rather than dicyanin.",["wiki"]],
+[1992,"vision","est","Why no filter can show you ultraviolet","Griswold and Stark show the eye's lens cuts sensitivity at 350 nm by about 4 log units. People without a lens (aphakia) see into the near-UV; filters cannot replace that.",["griswold"]],
+[1992,"vision","est","The chromatic eye","Thibos and colleagues model about 2 dioptres of longitudinal chromatic aberration across the visible spectrum. This accounts for Kilner's focus change.",["thibos"]],
+[1993,"aura","est","Nickell classes the aura screens as pseudoscience","Joe Nickell argues Kilner uncritically accepted non-existent N-rays and clairvoyance.",["nickell","wiki"]],
+[1993,"chem","est","Cy3 and Cy5 labelling dyes","Waggoner's group introduces sulfoindocyanine labels, the Cy dyes that now underpin fluorescence microscopy and genomics.",["mujumdar"]],
+[2022,"pop","false","'Banned since the 1940s' goes viral","TikTok posts claim the US outlawed dicyanin because it reveals the astral plane. Rappler rates this false: the dye is not controlled, is sold by suppliers, and its safety data sheet lists it for laboratory use.",["rappler","wiki"]],
+[2025,"pop","unv","Mass-market 'dicyanin glasses'","Online shops and auto-generated articles sell 'dicyanin glasses'. None of the listings checked documents its dye or transmission spectrum.",["rappler"]],
+[2026,"pop","est","Skeptical retrospectives","Skeptophilia calls Kilner sincere but wrong. It wrongly says the dye's composition was never identified; the structure was solved in 1924.",["skepto","mills"]]
+];
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const refHtml=k=>{const r=R[k];return `<li>${r[1]?`<a href="${esc(r[1])}">${esc(r[0])}</a>`:esc(r[0])} <span class="ck${r[2]?"":" n"}">${r[2]?"checked":"standard citation"}</span></li>`};
+let on=new Set(Object.keys(S)),openAll=false;
+$("strands").innerHTML=Object.entries(S).map(([k,[n,c]])=>`<button aria-pressed="true" data-s="${k}"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${c};margin-right:6px"></span>${n}</button>`).join("");
+function draw(){
+ const q=$("q").value.trim().toLowerCase();
+ const rows=E.filter(e=>on.has(e[1])&&(!q||(e.join(" ")+e[5].map(k=>R[k][0]).join(" ")).toLowerCase().includes(q)));
+ $("count").textContent=`${rows.length} of ${E.length} entries shown`;
+ $("tl").innerHTML=rows.map(e=>`<li style="--dot:${S[e[1]][1]}"><span class="yr">${e[0]}</span><details class="e"${openAll?" open":""}><summary><span class="t">${esc(e[3])}</span><span class="tag">${S[e[1]][0]}</span><span class="tag st-${e[2]}">${ST[e[2]]}</span></summary><p>${esc(e[4])}</p><ol class="refs">${e[5].map(refHtml).join("")}</ol></details></li>`).join("");
+}
+$("strands").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;const k=b.dataset.s;on.has(k)?on.delete(k):on.add(k);b.setAttribute("aria-pressed",on.has(k));draw()});
+$("q").addEventListener("input",draw);
+$("openAll").addEventListener("click",()=>{openAll=!openAll;$("openAll").textContent=openAll?"Close all":"Open all";draw()});
+draw();
+addEventListener("claude:export",e=>e.detail.setRows("#tl",E.map(x=>({Year:x[0],Strand:S[x[1]][0],Status:ST[x[2]],Title:x[3],Summary:x[4],Sources:x[5].map(k=>R[k][0]+(R[k][1]?" "+R[k][1]:"")).join(" | ")}))));
+
+const F=[
+["Cyanine dyes","Two nitrogen-containing rings joined by a chain of alternating single and double bonds. Each extra pair of carbons in the chain shifts absorption about 100 nm to the red. Dicyanine is a carbocyanine (three-carbon chain) of two quinoline rings."],
+["Dye sensitisation","Silver halide only responds to blue and UV light. A dye adsorbed on the crystals absorbs longer wavelengths and passes the energy on, so the plate records red or infrared. Dicyanin's job was this, inside the emulsion."],
+["Absorption versus transmission","A dye used as a filter passes what it does not absorb. Dicyanine absorbs orange-red, so a screen of it looks deep blue and passes blue-violet plus deep red, the same pattern as cobalt glass, which is why cobalt was suggested as a substitute."],
+["Rods, cones and dark adaptation","Cones peak around 420, 530 and 560 nm; rods near 500 nm. Dark adaptation takes from minutes to about half an hour and shifts vision toward rods, which see no colour and blur fine detail."],
+["The lens blocks ultraviolet","The adult lens absorbs almost everything below about 400 nm. People who have had their lens removed can see near-UV as violet-blue. No glasses can give that ability back to an intact eye."],
+["Chromatic aberration","The eye refracts blue more than red, about 2 dioptres apart. Viewing blue-heavy light shifts focus, and coloured fringes appear around high-contrast edges, a likely source of 'halo' reports."],
+["Afterimages and Mach bands","Adapted cones produce complementary-coloured afterimages, and the visual system exaggerates contrast at edges. Both produce faint bands around a figure on a dark ground."],
+["Near-infrared","From 700 nm to about 1000 nm, the range dicyanin plates reached. The eye is effectively blind here. Body heat is far-infrared, around 10 µm, which no dye-based filter could show."]
+];
+$("fund").innerHTML=F.map(f=>`<div class="card"><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join("");
+
+const C=[
+["Dicyanin glasses let you see the human aura.","Not supported","Kilner's 1911 claim was not reproduced by BMJ reviewers in 1912, and no controlled study has confirmed it. Afterimages, edge contrast and dark adaptation explain the reports."],
+["Dicyanin sensitises the eye to ultraviolet.","False","Kilner's own hypothesis. The eye's lens blocks UV, and a dye outside the eye cannot change retinal chemistry."],
+["The US banned dicyanin in the 1940s.","False","Not on any controlled-substance list; sold by chemical suppliers; Rappler rated the claim false."],
+["Dicyanin's composition was never identified.","False","Mills and Odams established it as a carbocyanine in 1924; formula C27H29IN2, CAS 52260-69-2."],
+["Dicyanin let photographers record infrared.","True","Merrill photographed stellar spectra to about 0.87 µm with dicyanin plates in 1917."],
+["Long use of the screens harmed the eyes.","Unverified","Kilner himself warned of a 'deleterious effect' with prolonged use. No independent study exists."],
+["Glasses sold today contain dicyanin.","Unverified","Listings checked do not document dye or spectrum. Most such filters are cobalt or violet glass or plastic."]
+];
+$("ctab").innerHTML=C.map(c=>`<tr><td>${c[0]}</td><td><b>${c[1]}</b></td><td>${c[2]}</td></tr>`).join("");
+
+const keys=Object.keys(R).sort((a,b)=>R[a][0].localeCompare(R[b][0]));
+$("bib").innerHTML=keys.map(refHtml).join("");
+$("copyBib").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(keys.map(k=>R[k][0]+(R[k][1]?" "+R[k][1]:"")).join("\n"));$("copied").textContent="Copied"}catch(e){$("copied").textContent="Copy was blocked; select the list below instead."}});
+
+const g=(x,m,a,b)=>{const t=(x-m)/(x<m?a:b);return Math.exp(-0.5*t*t)};
+const cmf=l=>[1.056*g(l,599.8,37.9,31)+0.362*g(l,442,16,26.7)-0.065*g(l,501.1,20.4,26.2),0.821*g(l,568.8,46.9,40.5)+0.286*g(l,530.9,16.3,31.1),1.217*g(l,437,11.8,36)+0.681*g(l,459,26,13.8)];
+const absb=(l,d)=>d*(0.29*g(l,603.5,45,45)+g(l,655.5,40,25));
+const toRGB=([X,Y,Z])=>[3.2406*X-1.5372*Y-0.4986*Z,-0.9689*X+1.8758*Y+0.0415*Z,0.0557*X-0.204*Y+1.057*Z];
+const gam=v=>{v=Math.max(0,v);v=v<=0.0031308?12.92*v:1.055*v**(1/2.4)-0.055;return Math.round(255*Math.min(1,v))};
+const cv=$("spec"),ctx=cv.getContext("2d");
+function spec(){
+ const d=+$("dens").value;$("dv").textContent=d.toFixed(1);
+ const W=cv.width=cv.clientWidth*devicePixelRatio,H=cv.height=150*devicePixelRatio,h=H/2;
+ const img=ctx.createImageData(W,H);let Xs=0,Ys=0,Zs=0,Y0=0;
+ for(let x=0;x<W;x++){const l=380+400*x/W,c=cmf(l),T=10**(-absb(l,d));
+  Xs+=c[0]*T;Ys+=c[1]*T;Zs+=c[2]*T;Y0+=c[1];
+  const a=toRGB(c.map(v=>v*0.6)),b=toRGB(c.map(v=>v*0.6*T));
+  for(let y=0;y<H;y++){const p=(y*W+x)*4,s=y<h?a:b;img.data[p]=gam(s[0]);img.data[p+1]=gam(s[1]);img.data[p+2]=gam(s[2]);img.data[p+3]=255}}
+ ctx.putImageData(img,0,0);
+ ctx.strokeStyle="#fff";ctx.lineWidth=2*devicePixelRatio;ctx.beginPath();
+ for(let x=0;x<W;x++){const T=10**(-absb(380+400*x/W,d)),y=H-4-T*(H-8);x?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+ const k=1/Math.max(Xs,Ys,Zs),rgb=toRGB([Xs*k,Ys*k,Zs*k]).map(gam);
+ $("sw").style.background=`rgb(${rgb})`;$("lum").textContent=Math.round(100*Ys/Y0)+"%";
+}
+$("dens").addEventListener("input",spec);
+const ro=new ResizeObserver(spec);ro.observe(cv);
+}
+</script>
+</body>
+</html>
