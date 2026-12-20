@@ -10,3 +10,14 @@ Open `index.html` in any browser. It is a single self-contained page with:
 - **Fundamentals**, a **claims vs evidence** table, and a **full bibliography**. Sources marked "checked" were read or confirmed for this edition; the rest are standard citations.
 
 Edition: December 2026. A camera-based dicyanin-glasses simulator will be added to this repository separately.
+
+## Android app
+
+`android/` wraps `index.html` in a small WebView app (package `com.dicyanin.compendium`, Android 5.0+). Source and bibliography links open in the phone's browser. Build on Ubuntu with:
+
+```
+sudo apt-get install aapt dalvik-exchange zipalign apksigner android-sdk-platform-23
+android/build.sh            # writes android/build/dicyanin.apk
+```
+
+Set `KEYSTORE` and `KS_PASS` to sign with an existing key so updates install over the previous version.
