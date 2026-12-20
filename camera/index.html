@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dicyanin screen camera</title>
+<meta name="claude:search" content="A live camera simulator that shows the world as seen through a dicyanin (Kilner) screen, the blue-violet dye glasses once sold for aura viewing. You point a phone camera, or load a photo, and adjust dye strength, band position, eye adaptation, rod vision and afterimages. A spectral transmission chart and plain notes explain what the filter does and what an RGB camera cannot capture.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1fb,#0d0a1f);--panel:light-dark(#fff,#17123a);--ink:light-dark(#1a1438,#ece8ff);--mute:light-dark(#5d5585,#a9a2d6);--line:light-dark(#dcd5f2,#2c2560);--acc:light-dark(#4b23d6,#9d86ff);--hot:light-dark(#c2185b,#ff6fa5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(28px,4.4vw,44px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+a{color:var(--acc)}
+header{background:#1b0f5c;color:#efeaff;padding:18px 16px 14px}
+header p{margin:6px 0 0;color:#c9bfff;max-width:70ch}
+.wrap{max-width:1240px;margin:0 auto}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px;max-width:1240px;margin:0 auto}
+@media(max-width:880px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3;max-height:78vh;width:100%}
+@media(max-width:600px){.stage{aspect-ratio:3/4}}
+#view{width:100%;height:100%;display:block}
+#status{position:absolute;left:12px;right:12px;bottom:12px;color:#fff;background:#0009;border-radius:10px;padding:8px 12px;font-size:14px}
+#status:empty{display:none}
+#hud{position:absolute;left:12px;top:12px;color:#fff;background:#0008;border-radius:10px;padding:6px 10px;font-size:13px;display:flex;gap:10px;align-items:center}
+#hud i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #fff8}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+button,.file{font:600 15px/1 "Instrument Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid var(--hot);outline-offset:2px}
+button.big{background:var(--acc);color:#fff;border-color:var(--acc)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;align-self:start}
+aside h3{font-size:15px;margin:16px 0 4px;color:var(--mute);font-weight:600}
+aside h3:first-child{margin-top:0}
+label{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:14px;gap:0 8px;margin:6px 0}
+label output{color:var(--mute);font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:28px;accent-color:var(--acc)}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.presets button{min-height:40px;font-size:14px;padding:0 12px}
+section{padding:28px 16px;border-top:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:12px 0 18px}
+.stat b{display:block;font:600 clamp(26px,3.5vw,36px)/1.1 Fraunces,serif;color:var(--acc)}
+.stat span{font-size:14px;color:var(--mute)}
+#swatch{width:100%;height:44px;border-radius:8px;border:1px solid var(--line)}
+#chart{width:100%;height:260px;display:block}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+.cols p,.cols li{max-width:70ch}
+ol.src{padding-left:20px;font-size:15px}ol.src li{margin:4px 0}
+dialog{border:0;border-radius:14px;padding:12px;background:var(--panel);color:var(--ink);max-width:min(92vw,900px)}
+dialog img{max-width:100%;display:block;border-radius:8px;margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Through a dicyanin screen</h1>
+<p>Point your camera at a scene to see it the way Walter Kilner's dicyanin dye screens would show it, including how your eyes adapt while you look.</p>
+</div></header>
+
+<main>
+<div>
+  <div class="stage">
+    <canvas id="view" aria-label="Simulated view through the dicyanin screen"></canvas>
+    <div id="hud"><span id="hudText">Screen on</span><i id="hudEye" title="Current eye adaptation tint"></i></div>
+    <div id="status">Loading the test scene…</div>
+  </div>
+  <div class="bar">
+    <button id="cam" class="big">Use camera</button>
+    <button id="flip">Flip camera</button>
+    <label class="file">Open photo or video<input id="file" type="file" accept="image/*,video/*"></label>
+    <button id="test">Test scene</button>
+    <button id="hold" title="Hold to lift the screen away from your eyes">Hold to lift screen</button>
+    <button id="kilner">Kilner's 30 s method</button>
+    <button id="snap">Snapshot</button>
+  </div>
+</div>
+
+<aside>
+  <h3>Screen</h3>
+  <div class="presets" id="presets"></div>
+  <label>Dye strength (peak optical density)<output id="odV"></output><input id="od" type="range" min="0.2" max="4" step="0.05" value="2.6"></label>
+  <label>Absorption peak<output id="peakV"></output><input id="peak" type="range" min="590" max="680" step="0.5" value="655.5"></label>
+  <label>Band width (narrow to broad)<output id="breadthV"></output><input id="breadth" type="range" min="0.3" max="1.2" step="0.01" value="1"></label>
+  <label>Fading of the dye<output id="fadeV"></output><input id="fade" type="range" min="0" max="0.9" step="0.01" value="0"></label>
+  <h3>Your eyes</h3>
+  <label>Colour adaptation<output id="chromaV"></output><input id="chroma" type="range" min="0" max="1" step="0.01" value="0.55"></label>
+  <label>Brightness adaptation<output id="brightV"></output><input id="bright" type="range" min="0" max="1" step="0.01" value="0.75"></label>
+  <label>Adaptation time<output id="tauV"></output><input id="tau" type="range" min="1" max="60" step="1" value="12"></label>
+  <label>Dim room, rod vision<output id="mesoV"></output><input id="meso" type="range" min="0" max="1" step="0.01" value="0.2"></label>
+  <label>Afterimages from staring<output id="localV"></output><input id="local" type="range" min="0" max="1" step="0.01" value="0"></label>
+  <label>Afterimage build-up time<output id="localTauV"></output><input id="localTau" type="range" min="1" max="20" step="0.5" value="6"></label>
+  <label>Edge contrast (Mach bands)<output id="edgeV"></output><input id="edge" type="range" min="0" max="1" step="0.01" value="0"></label>
+  <h3>View</h3>
+  <label>Exposure<output id="expV"></output><input id="exp" type="range" min="-2" max="2" step="0.05" value="0"></label>
+  <label>Compare with camera (split)<output id="splitV"></output><input id="split" type="range" min="0" max="0.95" step="0.01" value="0"></label>
+</aside>
+</main>
+
+<section><div class="wrap">
+<h2>What the screen passes</h2>
+<p id="finding" style="max-width:70ch"></p>
+<div class="stats">
+  <div class="stat"><b id="sLum"></b><span>of daylight brightness reaches your cones</span></div>
+  <div class="stat"><b id="sRod"></b><span>relative boost for rods versus cones (Purkinje shift)</span></div>
+  <div class="stat"><div id="swatch"></div><span>White paper seen through the screen, before your eyes adapt</span></div>
+</div>
+<svg id="chart" role="img" aria-label="Transmission of the screen across the visible spectrum"></svg>
+<p style="font-size:14px;color:var(--mute)">Filled area: light the screen lets through at each wavelength. Dashed lines: cone (photopic) and rod (scotopic) sensitivity, for reference.</p>
+</div></section>
+
+<section><div class="wrap cols">
+<div>
+<h2>How the simulation works</h2>
+<p>Each camera pixel is turned into a smooth light spectrum that matches its colour. That spectrum is multiplied by the screen's transmission (Beer–Lambert law for the dye, plus losses from two glass plates). The result is projected back through the CIE 1931 colour-matching functions to get the colour you would see. Because every step is linear, the whole thing runs as one 3×3 matrix on the graphics card, so it keeps up with live video.</p>
+<p>On top of the optics, the page models your eyes. <b>Colour adaptation</b> slowly neutralises the blue cast (von Kries scaling of the three cone signals), so when you lift the screen, the world looks yellow for a while. <b>Brightness adaptation</b> opens up a dark view. <b>Rod vision</b> mixes in the scotopic signal, which the screen favours. <b>Afterimages</b> keep a slowly updating copy of what each part of the retina has seen and divide it out, so a person who moves leaves a coloured ghost outline. <b>Edge contrast</b> exaggerates borders like the retina's lateral inhibition does.</p>
+<p>Kilner's own routine was to look at daylight through a dark screen for half a minute or more, then look at a person against a dark background in dim, diffuse light. The <i>Kilner's 30 s method</i> button runs that sequence.</p>
+</div>
+<div>
+<h2>What it can't do</h2>
+<ul>
+<li><b>A camera sees three numbers, not a spectrum.</b> Two lights can look identical to the camera but pass through the dye differently, especially LED, fluorescent and sodium lighting. The page uses a plausible spectrum, not the true one.</li>
+<li><b>The dye curve is partly reconstructed.</b> No measured transmission spectrum of an original Kilner screen was found. The band positions are measured (655.5 and 603.5 nm in methanol, strengths 218:63, Merck Index), and they agree with dicyanin's photographic red sensitising past about 680 nm (Merrill 1919). The band widths, the dye concentration of real screens and the ageing of the dye are not known, so they are sliders. With the measured peaks the screen looks deep blue; the violet colour described in 1886 needs the band shifted bluer or a much broader band, which the presets let you compare.</li>
+<li><b>Near-infrared and ultraviolet are out.</b> Dicyanin passes deep red and near-infrared light, but phone cameras block infrared and human eyes barely see past 700 nm, so this has little visible effect either way.</li>
+<li><b>No aura is added.</b> The screen cannot make your eyes see new radiation. Outlines you notice here come from the eye effects above, which are known, ordinary mechanisms. They are the most likely explanation for what Kilner's subjects reported.</li>
+<li>Screens, phone displays and room light differ, so treat the colours as close, not exact.</li>
+</ul>
+</div>
+</div></section>
+
+<section><div class="wrap">
+<h2>Sources</h2>
+<ol class="src">
+<li>Merrill, P. W. (1919). Application of dicyanin to the photography of stellar spectra. <i>Bulletin of the Bureau of Standards</i> 14, 487. <a href="https://nvlpubs.nist.gov/nistpubs/bulletin/14/nbsbulletinv14n4p487_A2b.pdf">NIST PDF</a></li>
+<li>Kilner, W. J. (1911). <i>The Human Atmosphere, or the Aura Made Visible by the Aid of Chemical Screens</i>. London: Rebman.</li>
+<li>Wyman, C., Sloan, P.-P., Shirley, P. (2013). Simple analytic approximations to the CIE XYZ colour matching functions. <i>Journal of Computer Graphics Techniques</i> 2(2).</li>
+<li>CIE (1951). Scotopic luminous efficiency function V′(λ).</li>
+<li>Fairchild, M. D. (2013). <i>Color Appearance Models</i>, 3rd ed. Wiley (von Kries adaptation, Hunt–Pointer–Estevez cone space).</li>
+<li><i>The Merck Index</i>, entry "Dicyanine" (absorption maxima in methanol 603.5 and 655.5 nm).</li>
+<li>Kook Science: <a href="https://hatch.kookscience.com/wiki/Dicyanin">Dicyanin</a> (history, Höchst origin, chemical references).</li>
+<li>Museum of Tarot: <a href="https://www.museumoftarot.com/research-archive/dicyanin-aura-goggles/dicyanin">The true history of dicyanin</a> (Beyer's 1886 description of a violet alcohol solution).</li>
+</ol>
+</div></section>
+
+<dialog id="dlg"><img id="dlgImg" alt="Snapshot of the simulated view"><div class="bar"><a id="dlgSave" class="file" download="dicyanin-view.png">Save image</a><button id="dlgClose">Close</button></div><p style="font-size:14px;color:var(--mute);margin:8px 0 0">If saving is blocked here, press and hold the image.</p></dialog>
+
+<video id="vid" playsinline muted loop style="display:none"></video>
+<script src="optics.js"></script>
+<script src="sim.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

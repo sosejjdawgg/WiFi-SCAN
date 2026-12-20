@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds dicyanin.apk from ../index.html without Gradle.
+# Builds dicyanin.apk from ../index.html and ../camera/ without Gradle.
 # Needs (Ubuntu): aapt dalvik-exchange zipalign apksigner android-sdk-platform-23, plus a JDK.
 # Signing: set KEYSTORE (and KS_PASS) to reuse a key; otherwise a new key is generated.
 set -euo pipefail
@@ -12,6 +12,7 @@ OUT=build
 rm -rf "$OUT/gen" "$OUT/classes" "$OUT/assets" "$OUT"/*.apk "$OUT"/classes.dex
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/assets"
 cp ../index.html "$OUT/assets/index.html"
+cp -r ../camera "$OUT/assets/camera"
 
 aapt package -f -m -J "$OUT/gen" -M AndroidManifest.xml -S res -I "$ANDROID_JAR"
 javac --release 8 -nowarn -classpath "$ANDROID_JAR" -d "$OUT/classes" \
