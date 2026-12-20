@@ -20,3 +20,14 @@ Edition: December 2026.
 - **Limits:** an RGB camera can't measure spectra, the band widths and dye concentration of real screens are unknown, and no aura is added. The page explains these in full.
 
 The camera needs a secure page: serve the repository over https (for example GitHub Pages) or open it from `http://localhost`. Opening the file directly or inside an embedded preview falls back to a test scene and photo/video upload. The colour model lives in `camera/optics.js` and runs in Node too (`node -e "console.log(require('./camera/optics.js').model({od:2.6}).Yw)"`).
+
+## Android app
+
+`android/` wraps the compendium and the camera simulator in a small WebView app (package `com.dicyanin.compendium`, Android 5.0+). Pages are served from a local https origin so the live camera works; the app asks for camera permission the first time you press "Use camera". Snapshots are saved to Pictures/Dicyanin. Source and bibliography links open in the phone's browser. Build on Ubuntu with:
+
+```
+sudo apt-get install aapt dalvik-exchange zipalign apksigner android-sdk-platform-23
+android/build.sh            # writes android/build/dicyanin.apk
+```
+
+Set `KEYSTORE` and `KS_PASS` to sign with an existing key so updates install over the previous version.

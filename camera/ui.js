@@ -177,6 +177,12 @@
   // capability; on a normal web host the plain download link works.
   let dl = null, snapBlob = null;
   window.claude?.use?.('downloads').then(d => { dl = d; }).catch(() => {});
+  // Inside the Android app, the native bridge saves to Pictures/Dicyanin.
+  if (window.DicyaninApp) dl = { save: ({ data }) => new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => { window.DicyaninApp.savePng(String(r.result).split(',')[1]); res(); };
+    r.readAsDataURL(data);
+  }) };
   $('dlgSave').addEventListener('click', e => {
     if (!dl || !snapBlob) return;
     e.preventDefault();
