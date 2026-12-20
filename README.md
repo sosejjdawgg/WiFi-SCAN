@@ -9,4 +9,14 @@ Open `index.html` in any browser. It is a single self-contained page with:
 - **What the screens do**: the vision-science explanation of Kilner's reports (dark adaptation, chromatic aberration, afterimages).
 - **Fundamentals**, a **claims vs evidence** table, and a **full bibliography**. Sources marked "checked" were read or confirmed for this edition; the rest are standard citations.
 
-Edition: December 2026. A camera-based dicyanin-glasses simulator will be added to this repository separately.
+Edition: December 2026.
+
+## Camera simulator (`camera/`)
+
+`camera/index.html` shows your phone or laptop camera as seen through a dicyanin (Kilner) screen.
+
+- **Optics:** each pixel is turned into a smooth spectrum that matches its colour, multiplied by the screen's transmission (Beer–Lambert, dicyanine bands at 655.5 and 603.5 nm with strengths 218:63), then projected back through the CIE 1931 colour-matching functions. It all reduces to one 3×3 matrix per frame, run in WebGL2.
+- **Eyes:** gradual colour and brightness adaptation (von Kries), rod vision in dim light, afterimages from staring, and edge contrast. The "Kilner's 30 s method" button runs his look-through-then-remove routine.
+- **Limits:** an RGB camera can't measure spectra, the band widths and dye concentration of real screens are unknown, and no aura is added. The page explains these in full.
+
+The camera needs a secure page: serve the repository over https (for example GitHub Pages) or open it from `http://localhost`. Opening the file directly or inside an embedded preview falls back to a test scene and photo/video upload. The colour model lives in `camera/optics.js` and runs in Node too (`node -e "console.log(require('./camera/optics.js').model({od:2.6}).Yw)"`).
