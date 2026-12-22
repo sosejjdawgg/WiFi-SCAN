@@ -19,4 +19,6 @@ Edition: December 2026.
 - **Eyes:** gradual colour and brightness adaptation (von Kries), rod vision in dim light, afterimages from staring, and edge contrast. The "Kilner's 30 s method" button runs his look-through-then-remove routine.
 - **Limits:** an RGB camera can't measure spectra, the band widths and dye concentration of real screens are unknown, and no aura is added. The page explains these in full.
 
+**Believer mode** (toggle at the top of the controls, or open `camera/#believer`) is for fun: it draws what aura believers and online dicyanin claims say you'll see. That means Kilner's etheric double, inner and outer aura, rays, aura colours, an "astral" shimmer, shadow figures, orbs and a scanner readout. People are found on the device by Google's MediaPipe selfie segmenter, vendored in `camera/vendor/mediapipe/` (Apache-2.0, about 15 MB) so it works offline. Each effect is matched to its claim and source on the page, and clearly labelled as not real.
+
 The camera needs a secure page: serve the repository over https (for example GitHub Pages) or open it from `http://localhost`. Opening the file directly or inside an embedded preview falls back to a test scene and photo/video upload. The colour model lives in `camera/optics.js` and runs in Node too (`node -e "console.log(require('./camera/optics.js').model({od:2.6}).Yw)"`).
