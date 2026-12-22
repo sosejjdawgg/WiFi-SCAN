@@ -189,7 +189,7 @@
     dl.save({ filename: 'dicyanin-view.png', data: snapBlob }).catch(() => {});
   });
   $('snap').addEventListener('click', () => {
-    Sim.canvas.toBlob(b => {
+    (Sim.snapshot ? Sim.snapshot() : Sim.canvas).toBlob(b => {
       if (!b) return;
       snapBlob = b;
       const url = URL.createObjectURL(b);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dicyanin screen camera</title>
-<meta name="claude:search" content="A live camera simulator that shows the world as seen through a dicyanin (Kilner) screen, the blue-violet dye glasses once sold for aura viewing. You point a phone camera, or load a photo, and adjust dye strength, band position, eye adaptation, rod vision and afterimages. A spectral transmission chart and plain notes explain what the filter does and what an RGB camera cannot capture.">
+<meta name="claude:search" content="A live camera simulator that shows the world as seen through a dicyanin (Kilner) screen, the blue-violet dye glasses once sold for aura viewing. You point a phone camera, or load a photo, and adjust dye strength, band position, eye adaptation, rod vision and afterimages. A believer mode adds the auras, rays, orbs and shadow figures that aura believers and online claims describe. A spectral transmission chart and plain notes explain what the filter does and what an RGB camera cannot capture.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -23,6 +23,16 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16p
 .stage{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3;max-height:78vh;width:100%}
 @media(max-width:600px){.stage{aspect-ratio:3/4}}
 #view{width:100%;height:100%;display:block}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#belBanner{position:absolute;right:12px;top:12px;max-width:60%;color:#fff;background:#7a0d3acc;border-radius:10px;padding:6px 10px;font-size:13px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.mode button{justify-content:center}
+#segNote{font-size:13px;color:var(--mute);margin:6px 0 0}
+.claims{display:grid;gap:10px;padding:0;list-style:none}
+.claims li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;border-top:1px solid var(--line);padding-top:10px}
+.claims b{display:block}
+.claims span{color:var(--mute);font-size:15px}
+@media(max-width:600px){.claims li{grid-template-columns:minmax(0,1fr)}}
 #status{position:absolute;left:12px;right:12px;bottom:12px;color:#fff;background:#0009;border-radius:10px;padding:8px 12px;font-size:14px}
 #status:empty{display:none}
 #hud{position:absolute;left:12px;top:12px;color:#fff;background:#0008;border-radius:10px;padding:6px 10px;font-size:13px;display:flex;gap:10px;align-items:center}
@@ -65,6 +75,8 @@ dialog img{max-width:100%;display:block;border-radius:8px;margin-bottom:8px}
 <div>
   <div class="stage">
     <canvas id="view" aria-label="Simulated view through the dicyanin screen"></canvas>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div id="belBanner" hidden>Believer mode: what the claims describe, not what the dye does</div>
     <div id="hud"><span id="hudText">Screen on</span><i id="hudEye" title="Current eye adaptation tint"></i></div>
     <div id="status">Loading the test scene…</div>
   </div>
@@ -80,6 +92,21 @@ dialog img{max-width:100%;display:block;border-radius:8px;margin-bottom:8px}
 </div>
 
 <aside>
+  <div class="mode" role="group" aria-label="Mode">
+    <button id="modeReal" type="button" class="on" aria-pressed="true">Realistic</button>
+    <button id="modeBel" type="button" aria-pressed="false">Believer mode</button>
+  </div>
+  <div id="belControls" hidden>
+  <h3>Believer effects</h3>
+  <label>Aura (etheric double, inner and outer aura)<output id="auraV"></output><input id="aura" type="range" min="0" max="1.5" step="0.01" value="1"></label>
+  <div class="presets" id="palettes"></div>
+  <label>Rays from the body<output id="raysV"></output><input id="rays" type="range" min="0" max="1.5" step="0.01" value="0.6"></label>
+  <label>Astral shimmer<output id="shimmerV"></output><input id="shimmer" type="range" min="0" max="1.5" step="0.01" value="0.5"></label>
+  <label>Shadow entities<output id="entitiesV"></output><input id="entities" type="range" min="0" max="5" step="1" value="2"></label>
+  <label>Orbs<output id="orbsV"></output><input id="orbs" type="range" min="0" max="16" step="1" value="6"></label>
+  <div class="presets"><button id="hudBtn" type="button" class="on">Scanner readout</button></div>
+  <p id="segNote">Loading the person finder…</p>
+  </div>
   <h3>Screen</h3>
   <div class="presets" id="presets"></div>
   <label>Dye strength (peak optical density)<output id="odV"></output><input id="od" type="range" min="0.2" max="4" step="0.05" value="2.6"></label>
@@ -110,6 +137,24 @@ dialog img{max-width:100%;display:block;border-radius:8px;margin-bottom:8px}
 </div>
 <svg id="chart" role="img" aria-label="Transmission of the screen across the visible spectrum"></svg>
 <p style="font-size:14px;color:var(--mute)">Filled area: light the screen lets through at each wavelength. Dashed lines: cone (photopic) and rod (scotopic) sensitivity, for reference.</p>
+</div></section>
+
+<section><div class="wrap">
+<h2>Believer mode: what the claims say you'll see</h2>
+<p style="max-width:70ch">Believer mode draws, as fully as it can, what Kilner and today's online claims say appears when you look through dicyanin. It's for fun. Every effect below is a claim, not something the dye can do, and the realistic mode above shows the actual optics.</p>
+<ul class="claims">
+<li><div><b>The etheric double</b><span>Kilner (1911): a dark band about 1/16 to 1/8 inch wide right next to the skin, sometimes "striated with delicate lines of a deeper hue".</span></div><span>Drawn as a thin dark rim hugging the person, with fine lines.</span></li>
+<li><div><b>The inner aura</b><span>Kilner: 1½ to 3½ inches wide, made of "excessively fine grains" with fine striae at right angles to the body, grouped in bundles.</span></div><span>A granular, flickering band with radial striations.</span></li>
+<li><div><b>The outer and ultra-outer aura</b><span>Kilner: a haze that "gradually vanishes into space", up to about 10 inches around the head and trunk, sometimes with an "exceedingly fine" ultra-outer haze beyond it.</span></div><span>A soft, slowly breathing glow, with a fainter veil further out.</span></li>
+<li><div><b>Rays and energy beams</b><span>Kilner's reports of rays leaving the body, and modern "energy field" or "PranaVision" claims.</span></div><span>Streaks of light flowing outward from the person.</span></li>
+<li><div><b>Aura colours</b><span>Kilner described a blue-grey aura in health. Modern aura readings and aura photos assign a meaning to each colour, from red for passion to violet for spirituality.</span></div><span>Choose Kilner blue-grey, aura-photo rainbow, or a mood colour that the readout names.</span></li>
+<li><div><b>Seeing the astral plane</b><span>Viral posts say dicyanin lets you "see the astral plane", or "into the astral and etheric planes".</span></div><span>A violet cast, shimmering air near people, grain and a dark vignette.</span></li>
+<li><div><b>Shadow people, the hat man and demons</b><span>Podcasts and forums claim military "dicyanin dye goggles" reveal interdimensional demons. Shadow-people lore says figures lurk at the edge of vision and vanish when looked at.</span></div><span>Dark translucent figures, some with hats or glowing eyes, appear near the edges and fade if they drift to the centre.</span></li>
+<li><div><b>Orbs</b><span>Ghost-hunting lore treats glowing orbs as spirits. (In photos they are out-of-focus dust lit by the flash.)</span></div><span>Pale glowing spheres drifting upward.</span></li>
+<li><div><b>People with no energy field</b><span>Some posts claim not everyone shows an aura, and tie this to "NPC" or "organic portal" ideas.</span></div><span>The readout says "Etheric field: not detected" when no one is in view.</span></li>
+<li><div><b>"Banned by the government"</b><span>A TikTok claim says the US has outlawed dicyanin since the 1940s. Fact-checkers rated it false: the dye is not a controlled chemical and is sold by suppliers.</span></div><span>Not shown. It's a claim about the dye, not about what you'd see.</span></li>
+</ul>
+<p style="font-size:14px;color:var(--mute)">Claim sources: Kilner, <i>The Human Atmosphere</i> (1911), chapters II–III on <a href="https://sacred-texts.com/eso/tha/tha03.htm">sacred-texts.com</a>; <a href="https://www.rappler.com/newsbreak/fact-check/united-states-makes-dicyanin-dye-illegal-because-supernatural-properties/">Rappler fact check</a> of the "banned" claim; <a href="https://en-us.spreaker.com/episode/military-dicyanin-dye-goggles-interdimensional-demon-viewing-technology-with-john-vandeventer--56824314">"Military dicyanin dye goggles: interdimensional demon viewing technology"</a> (podcast); <a href="https://alicengrey.substack.com/p/are-there-dead-people-walking-among">"Are there dead people walking among us?"</a> (PranaVision and "NPC" claims). People are found with Google's MediaPipe selfie segmentation model, run on the device. Where it can't load, the aura follows skin tones and movement instead.</p>
 </div></section>
 
 <section><div class="wrap cols">
@@ -151,5 +196,6 @@ dialog img{max-width:100%;display:block;border-radius:8px;margin-bottom:8px}
 <script src="optics.js"></script>
 <script src="sim.js"></script>
 <script src="ui.js"></script>
+<script src="believer.js"></script>
 </body>
 </html>
